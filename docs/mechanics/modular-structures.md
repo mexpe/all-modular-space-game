@@ -1,15 +1,11 @@
 # Strutture modulari
-## Stato
-APPROVATA: direzione 2D, costruzione a blocchi 1x1, scheletro grigio (anche corridoio), motori blu, cargo giallo, scudi neri.
-DA VALIDARE: editor locale 20x22, gomma, annullamento, esempio e contatori.
-BOZZA: danni localizzati, separazione fisica, recupero di componenti integri o danneggiati.
-## Obiettivo e regole
-Costruire liberamente su griglia. Una cella contiene al massimo un blocco; il posizionamento sostituisce il precedente. Nessun vincolo di connessione nella v0.1.
-## Dati e interfacce
-Array di 440 celle, -1 vuoto, 0 scheletro, 1 motore, 2 cargo, 3 scudo. Modello locale provvisorio, non contratto condiviso. Editor HTML/JS senza dipendenze.
-## Dipendenze e limiti
-Browser moderno. Nessun server, persistenza, fisica, danni o multiplayer. Celle fuori griglia ignorate; annullamento per gesto, massimo 80 snapshot.
-## Questioni aperte
-Dimensioni variabili, regole di connettività, ancoraggio dei moduli, integrità, collisioni, recupero, autorità server e contratti comuni da coordinare con hub.
-## Accettazione
-Griglia vuota, quattro tipi colorati, posa singola e trascinamento, gomma, annullamento, esempio e contatori coerenti.
+## APPROVATA
+Griglia 2D; scheletro grigio e calpestabile, corazza nera fisica, cabina verde, motori blu 1x1, cargo gialli multicella indivisibili. Collegamenti ortogonali: scheletro con tutti; corazza con corazza/scheletro; cargo con cargo/scheletro; motore con motore/scheletro. Cabina autonoma con inventario e un componente 1x1 posteriore; con scheletro necessita di motori esterni. Cabina indistruttibile, colpita si disabilita e si espelle; riparazione rinviata.
+Motori orientati in avanti, 9 unità ciascuno, potenza costante fino a distruzione. Gruppo con almeno un contatto allo scheletro, salvo motore singolo della cabina. Potenza per colonne contigue, scarico rettilineo libero fino all'esterno; nessun trasferimento laterale. Carico = celle occupate, inventario irrilevante. Velocità relativa P/C se P>=C, altrimenti zero; cabina autonoma eccezione. Rotazione gestita dalla cabina.
+Cargo unico inventario, recupero di componenti superstiti; smantellamento consentito al proprietario o su relitti senza cabina; laser base per componenti 1x1, dettagli rinviati.
+## DA VALIDARE: prototipo 0.2
+Editor locale 20x22, cargo quadrati 1-4, clic per posa e distruzione integrale del componente, annullamento, esempio. Analisi della connettività dalla cabina e degli scarichi, potenza e velocità. Bordo arancione indica elementi scollegati; spostamento manuale di componenti per test. Cabina colpita disabilitata in posizione, espulsione fisica non implementata. Nessun movimento reale, inventario, permessi, laser, integrità numerica, multiplayer o persistenza. Spostamento manuale non rappresenta una regola definitiva. Componenti scollegati restano sulla griglia e possono ostruire scarichi finché spostati. Modello locale non condiviso. Editor v0.1 conservato.
+## Accettazione manuale
+Caricare esempio, distruggere un motore, osservare potenza; ostruire scarico, verificare perdita della colonna; distruggere cargo multicella, verificare rimozione integrale; tagliare collegamenti e osservare elementi arancioni. Verificare cabina autonoma e annullamento.
+## Aperto
+Espulsione, fisica di separazione, inventari, laser, permessi, punti vita, riparazioni, contratti server e integrazione con hub. Spinte laterali rinviate.
