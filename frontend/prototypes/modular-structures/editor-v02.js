@@ -4,7 +4,7 @@ const colors={s:'#858585',m:'#2468df',c:'#e8c82c',a:'#080808',p:'#299c67'};
 const cells=b=>Array.from({length:b.n*b.n},(_,i)=>(b.y+Math.floor(i/b.n))*W+b.x+i%b.n);
 function analyze(blocks){
  const map=new Map(); blocks.forEach(b=>cells(b).forEach(i=>map.set(i,b)));
- const adjacent=(a,b)=>a===b||a.t==='s'||b.t==='s'||a.t===b.t&&['a','m','c'].includes(a.t);
+ const adjacent=(a,b)=>a===b||a.t==='s'||b.t==='s'||(a.t==='p'&&b.t==='a')||(a.t==='a'&&b.t==='p')||a.t===b.t&&['a','m','c'].includes(a.t);
  const neighbors=i=>[i%W?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W];
  const pilot=blocks.find(b=>b.t==='p'&&!b.disabled), linked=new Set(), queue=pilot?[pilot]:[];
  if(pilot)linked.add(pilot);
