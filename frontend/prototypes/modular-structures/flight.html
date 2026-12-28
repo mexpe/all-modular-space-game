@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Volo autonomo 0.2</title><style>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Volo autonomo 0.3</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e18;color:#e3eaf3;font:14px system-ui;overflow:hidden}canvas{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}header{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;pointer-events:none}h1{font-size:18px;margin:0 0 6px}#hud{font-variant-numeric:tabular-nums;color:#aabed2}#pad{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:24px;width:144px;height:144px;border:2px solid #53677d;border-radius:50%;background:#172536aa;touch-action:none;user-select:none;display:grid;place-items:center}#knob{width:58px;height:58px;border-radius:50%;background:#91a9bd;border:2px solid #c5d5e3;pointer-events:none}button{position:fixed;right:18px;bottom:calc(30px + env(safe-area-inset-bottom));background:#182638;color:white;border:1px solid #53677d;border-radius:8px;padding:12px;cursor:pointer}#hint{position:fixed;bottom:calc(184px + env(safe-area-inset-bottom));left:24px;color:#aabed2;font-size:12px;pointer-events:none}
-#info{position:fixed;top:76px;left:16px;right:16px;background:#182638e8;padding:10px;border-radius:8px;pointer-events:none}#cancel{top:130px;bottom:auto;right:16px}</style></head><body><canvas id="space" aria-label="Spazio di volo"></canvas><header><h1>Volo autonomo · 0.2</h1><div id="hud"></div></header><div id="info" hidden></div><button id="cancel" hidden>Annulla selezione</button><div id="hint">Joystick / WASD / frecce</div><div id="pad" aria-label="Joystick virtuale"><div id="knob"></div></div><button id="reset">Torna all'origine</button><script>
+#info{position:fixed;top:76px;left:16px;right:16px;background:#182638e8;padding:10px;border-radius:8px;pointer-events:none}#cancel{top:130px;bottom:auto;right:16px}</style></head><body><canvas id="space" aria-label="Spazio di volo"></canvas><header><h1>Volo autonomo · 0.3</h1><div id="hud"></div></header><div id="info" hidden></div><button id="cancel" hidden>Annulla selezione</button><div id="hint">Joystick / WASD / frecce</div><div id="pad" aria-label="Joystick virtuale"><div id="knob"></div></div><button id="reset">Torna all'origine</button><script>
 'use strict';
 const canvas=document.getElementById('space'),ctx=canvas.getContext('2d'),pad=document.getElementById('pad'),knob=document.getElementById('knob'),hud=document.getElementById('hud');
 const BASE=120,CELL=30;let w=0,h=0,x=0,y=0,angle=0,jx=0,jy=0,pointer=null,last=null;const keys=new Set();
@@ -12,9 +12,16 @@ function clearSelection(){selected=null;info.hidden=cancel.hidden=true}
 cancel.onclick=clearSelection;
 function local(sx,sy){const dx=sx-w/2,dy=sy-h/2;return {x:Math.cos(angle)*dx+Math.sin(angle)*dy,y:-Math.sin(angle)*dx+Math.cos(angle)*dy}}
 function occupied(a,b){return a===0&&b===0||ship.some(q=>q.a===a&&q.b===b)}
-function allowed(a,b){return !occupied(a,b)&&[[0,0],...ship.map(q=>[q.a,q.b])].some(q=>Math.abs(q[0]-a)+Math.abs(q[1]-b)===1)}
+function allowed(a,b){
+ if(!selected||occupied(a,b))return false;
+ const t=selected.t,hasSkeleton=ship.some(q=>q.t==='s'),direct=Math.abs(a)+Math.abs(b)===1;
+ if(t==='s')return direct||ship.some(q=>Math.abs(q.a-a)+Math.abs(q.b-b)===1);
+ if(t==='a'&&direct&&ship.some(q=>q.t==='a'&&Math.abs(q.a)+Math.abs(q.b)===1))return false;
+ if(!hasSkeleton){return ship.length===0&&(t==='a'&&direct||['m','c'].includes(t)&&a===0&&b===1)}
+ return (t==='a'&&direct)||ship.some(q=>Math.abs(q.a-a)+Math.abs(q.b-b)===1&&(q.t==='s'||q.t===t));
+}
 function slots(){const result=new Map();for(const q of [{a:0,b:0},...ship])for(const [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=q.a+da,b=q.b+db;if(allowed(a,b))result.set(a+','+b,{a,b})}return [...result.values()]}
-function select(q){selected=q;keys.clear();release();info.textContent=types[q.t].name+' · 1×1 — scegli una cella evidenziata';info.hidden=cancel.hidden=false}
+function select(q){selected=q;keys.clear();release();info.textContent=types[q.t].name+' · 1×1 — scegli una cella evidenziata';info.hidden=cancel.hidden=false;if(!slots().length)info.textContent=types[q.t].name+' · Nessun aggancio valido: serve uno scheletro o un collegamento compatibile'}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=local(e.clientX,e.clientY),a=Math.round(p.x/CELL),b=Math.round(p.y/CELL);if(selected&&allowed(a,b)){ship.push({a,b,t:selected.t});removed.add(selected.id);clearSelection();return}const q=visible.find(q=>Math.abs(q.sx-e.clientX)<=CELL/2+5&&Math.abs(q.sy-e.clientY)<=CELL/2+5);if(q)select(q)});
 function drawModule(t,sx,sy){ctx.fillStyle=types[t].color;ctx.fillRect(sx-14,sy-14,28,28);ctx.strokeStyle=t==='a'?'#9ca8b6':'#b6c1cc';ctx.strokeRect(sx-14,sy-14,28,28)}
 function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,3);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
