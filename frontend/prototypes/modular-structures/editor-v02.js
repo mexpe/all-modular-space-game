@@ -13,8 +13,8 @@ function analyze(blocks){
  const load=[...linked].reduce((s,b)=>s+b.n*b.n,0),active=new Set();
  for(const b of linked){if(b.t!=='m')continue;let y=b.y+1;while(y<H){const q=map.get(y*W+b.x);if(!q||q.t!=='m'||!linked.has(q))break;y++}
  let clear=true;for(;y<H;y++)if(map.has(y*W+b.x)){clear=false;break}if(clear)active.add(b)}
- const power=active.size*9, solo=pilot&&linked.size===1, pair=pilot&&linked.size===2&&[...linked].every(b=>b.t==='p'||b.t==='m'||b.t==='c');
- const speed=solo?1:pair&&power===0&&[...linked].some(b=>b.t==='c')?1:load&&power>=load?power/load:0;
+ const power=active.size*9, solo=pilot&&linked.size===1, pair=pilot&&linked.size===2&&[...linked].every(b=>b.t==='p'||b.t==='m'||b.t==='c'||b.t==='a');
+ const speed=solo?1:pair&&power===0&&[...linked].some(b=>b.t==='c'||b.t==='a')?1:load&&power>=load?power/load:0;
  return {linked,active,load,power,speed};
 }
 if(typeof module!=='undefined')module.exports={analyze,cells,W,H};
