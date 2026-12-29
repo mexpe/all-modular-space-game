@@ -18,10 +18,12 @@ function analyze(blocks){
  return {linked,active,load,power,speed};
 }
 const ISO_X=600/(W+H+2),ISO_Y=ISO_X/2,ISO_Z=9;
-const project=(x,y,z=0)=>({x:300+(x-y+(H-W)/2)*ISO_X,y:330-(W+H)*ISO_Y/2+(x+y)*ISO_Y-z});
-const unproject=(x,y,z=0)=>{const u=(x-300)/ISO_X-(H-W)/2,v=(y-330+(W+H)*ISO_Y/2+z)/ISO_Y;return {x:(u+v)/2,y:(v-u)/2}};
-function faces(b){const {x,y,n}=b;const p=(a,c,z)=>project(a,c,z);const A=p(x,y,ISO_Z),B=p(x+n,y,ISO_Z),C=p(x+n,y+n,ISO_Z),D=p(x,y+n,ISO_Z);return [[B,C,p(x+n,y+n,0),p(x+n,y,0)],[D,C,p(x+n,y+n,0),p(x,y+n,0)],[A,B,C,D]]}
-const depth=(a,b)=>(a.x+a.y+2*a.n)-(b.x+b.y+2*b.n);
+let viewTurn=0;
+function rotateView(x,y,turn=viewTurn){switch((turn%4+4)%4){case 1:return {x:-y,y:x};case 2:return {x:-x,y:-y};case 3:return {x:y,y:-x};default:return {x,y}}}
+const project=(x,y,z=0)=>{const q=rotateView(x-W/2,y-H/2);return {x:300+(q.x-q.y)*ISO_X,y:330+(q.x+q.y)*ISO_Y-z}};
+const unproject=(x,y,z=0)=>{const u=(x-300)/ISO_X,v=(y-330+z)/ISO_Y,q=rotateView((u+v)/2,(v-u)/2,-viewTurn);return {x:q.x+W/2,y:q.y+H/2}};
+function faces(b){const {x,y,n}=b;const corners=[[x,y],[x+n,y],[x+n,y+n],[x,y+n]];const ordered=Array.from({length:4},(_,i)=>corners[(i-viewTurn+4)%4]);const top=ordered.map(([a,c])=>project(a,c,ISO_Z)),bottom=ordered.map(([a,c])=>project(a,c));return [[top[1],top[2],bottom[2],bottom[1]],[top[3],top[2],bottom[2],bottom[3]],top]}
+const depth=(a,b)=>project(a.x+a.n/2,a.y+a.n/2).y-project(b.x+b.n/2,b.y+b.n/2).y+(a.n-b.n)*ISO_Y;
 function inside(p,poly){let sign=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],c=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);if(Math.abs(c)<1e-8)continue;if(sign&&Math.sign(c)!==sign)return false;sign=Math.sign(c)}return true}
 function pick(blocks,p){for(const b of [...blocks].sort(depth).reverse()){const fs=faces(b);if(fs.some(f=>inside(p,f))){const q=unproject(p.x,p.y,ISO_Z);return {x:Math.max(b.x,Math.min(b.x+b.n-1,Math.floor(q.x))),y:Math.max(b.y,Math.min(b.y+b.n-1,Math.floor(q.y)))}}}const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}}
 if(typeof module!=='undefined')module.exports={analyze,cells,W,H,project,unproject,faces,pick};
@@ -34,6 +36,9 @@ const pointers=new Map();let gesture=null,dragged=false,down=null;
 function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*660/r.height}}
 function zoomAt(z,p){z=Math.max(1,Math.min(5,z));panX=p.x-(p.x-panX)*z/zoom;panY=p.y-(p.y-panY)*z/zoom;zoom=z;render();el('zoomLevel').textContent=Math.round(zoom*100)+'%'}
 function pair(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+function turnCamera(delta){const anchor=unproject((300-panX)/zoom,(330-panY)/zoom);viewTurn=(viewTurn+delta+4)%4;const p=project(anchor.x,anchor.y);panX=300-p.x*zoom;panY=330-p.y*zoom;el('viewAngle').textContent=(viewTurn*90)+'°';render()}
+el('turnLeft').onclick=()=>turnCamera(-1);
+el('turnRight').onclick=()=>turnCamera(1);
 el('zoomIn').onclick=()=>zoomAt(zoom*1.35,{x:300,y:330});
 el('zoomOut').onclick=()=>zoomAt(zoom/1.35,{x:300,y:330});
 el('zoomReset').onclick=()=>{zoom=1;panX=panY=0;render();el('zoomLevel').textContent='100%'};
