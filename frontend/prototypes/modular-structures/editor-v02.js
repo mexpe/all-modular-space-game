@@ -29,8 +29,20 @@ if(typeof document!=='undefined'){
 let blocks=[],history=[],tool='s',n=1,selected=null;
 const el=id=>document.getElementById(id),canvas=el('board'),ctx=canvas.getContext('2d');
 const save=()=>{history.push(JSON.stringify(blocks));if(history.length>80)history.shift()};
+let zoom=1,panX=0,panY=0;
+const pointers=new Map();let gesture=null,dragged=false,down=null;
+function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*660/r.height}}
+function zoomAt(z,p){z=Math.max(1,Math.min(5,z));panX=p.x-(p.x-panX)*z/zoom;panY=p.y-(p.y-panY)*z/zoom;zoom=z;render();el('zoomLevel').textContent=Math.round(zoom*100)+'%'}
+function pair(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+el('zoomIn').onclick=()=>zoomAt(zoom*1.35,{x:300,y:330});
+el('zoomOut').onclick=()=>zoomAt(zoom/1.35,{x:300,y:330});
+el('zoomReset').onclick=()=>{zoom=1;panX=panY=0;render();el('zoomLevel').textContent='100%'};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.002),point(e))},{passive:false});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);pointers.set(e.pointerId,p);if(pointers.size===1){down=p;dragged=false;gesture=null}else{dragged=true;gesture=pair()}});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),p=point(e);pointers.set(e.pointerId,p);if(pointers.size>=2){const g=pair();if(gesture&&gesture.d>0){panX+=g.x-gesture.x;panY+=g.y-gesture.y;zoomAt(zoom*g.d/gesture.d,g)}gesture=g;dragged=true}else if(down){if(Math.hypot(p.x-down.x,p.y-down.y)>7)dragged=true;if(dragged){panX+=p.x-old.x;panY+=p.y-old.y;render()}}});
+canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);dragged=true;gesture=null;down=null});
 function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
-function render(){const a=analyze(blocks);ctx.fillStyle='#0c1015';ctx.fillRect(0,0,600,660);ctx.strokeStyle='#28313c';ctx.lineWidth=1;
+function render(){const a=analyze(blocks);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0c1015';ctx.fillRect(0,0,600,660);ctx.setTransform(zoom,0,0,zoom,panX,panY);ctx.strokeStyle='#28313c';ctx.lineWidth=1;
 for(let x=0;x<=W;x++){const p=project(x,0),q=project(x,H);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
 for(let y=0;y<=H;y++){const p=project(0,y),q=project(W,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
 for(const b of [...blocks].sort(depth)){const fs=faces(b),stroke=b===selected?'#80e5ff':a.linked.has(b)?'#89939e':'#ff9b55';for(let i=0;i<3;i++){polygon(fs[i],colors[b.t],stroke,i===2&&!a.linked.has(b)?2:1);if(i<2)polygon(fs[i],i===0?'#0005':'#0008',null)}const p=project(b.x+b.n/2,b.y+b.n/2,ISO_Z);ctx.fillStyle=b.t==='c'?'#222':'white';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(b.disabled?'X':b.t==='m'?(a.active.has(b)?'9':'0'):b.t==='c'?b.n+'×'+b.n:b.t==='p'?'▲':'',p.x,p.y+3)}
@@ -40,7 +52,7 @@ function act(x,y){const b=blocks.find(b=>x>=b.x&&x<b.x+b.n&&y>=b.y&&y<b.y+b.n);
  if(tool==='hit'||tool==='erase'||tool==='detach'){if(!b)return;save();if(tool==='hit'&&b.t==='p')b.disabled=true;else if(tool==='detach'){selected=b;el('notice').textContent='Componente selezionato: tocca una posizione libera per spostarlo';history.pop();render();return}else blocks=blocks.filter(q=>q!==b);render();return}
  const size=tool==='c'?n:1;if(b||x+size>W||y+size>H||tool==='p'&&blocks.some(q=>q.t==='p'))return;const q={t:tool,x,y,n:size};if(blocks.some(b=>cells(b).some(i=>cells(q).includes(i))))return;save();blocks.push(q);render();
 }
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*600,y:(e.clientY-r.top)/r.height*660},{x,y}=selected?(()=>{const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}})():pick(blocks,p);if(x<0||y<0||x>=W||y>=H)return;if(selected){const q={...selected,x,y};if(x+q.n>W||y+q.n>H||blocks.some(b=>b!==selected&&cells(b).some(i=>cells(q).includes(i))))return;save();Object.assign(selected,{x,y});selected=null;el('notice').textContent='';render();return}act(x,y)});
+canvas.addEventListener('pointerup',e=>{if(!pointers.has(e.pointerId))return;const raw=point(e);pointers.delete(e.pointerId);gesture=null;if(dragged||pointers.size){down=null;return}down=null;const p={x:(raw.x-panX)/zoom,y:(raw.y-panY)/zoom},{x,y}=selected?(()=>{const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}})():pick(blocks,p);if(x<0||y<0||x>=W||y>=H)return;if(selected){const q={...selected,x,y};if(x+q.n>W||y+q.n>H||blocks.some(b=>b!==selected&&cells(b).some(i=>cells(q).includes(i))))return;save();Object.assign(selected,{x,y});selected=null;el('notice').textContent='';render();return}act(x,y)});
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>{tool=b.dataset.tool;selected=null;el('notice').textContent='';document.querySelectorAll('[data-tool]').forEach(q=>q.classList.toggle('active',q===b))};
 el('size').onchange=e=>n=Number(e.target.value);el('undo').onclick=()=>{if(history.length)blocks=JSON.parse(history.pop());selected=null;render()};el('clear').onclick=()=>{save();blocks=[];selected=null;render()};
 el('example').onclick=()=>{save();blocks=[];selected=null;const put=(t,x,y,n=1)=>blocks.push({t,x,y,n});put('p',10,5);for(let y=6;y<=10;y++)put('s',10,y);put('c',7,7,3);put('c',11,7,3);for(let x=9;x<=11;x++){put('s',x,11);for(let y=12;y<=14;y++)put('m',x,y)}render()};render();
