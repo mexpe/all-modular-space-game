@@ -17,20 +17,30 @@ function analyze(blocks){
  const speed=solo?1:pair&&power===0&&[...linked].some(b=>b.t==='c'||b.t==='a')?1:load&&power>=load?power/load:0;
  return {linked,active,load,power,speed};
 }
-if(typeof module!=='undefined')module.exports={analyze,cells,W,H};
+const ISO_X=600/(W+H+2),ISO_Y=ISO_X/2,ISO_Z=9;
+const project=(x,y,z=0)=>({x:300+(x-y+(H-W)/2)*ISO_X,y:330-(W+H)*ISO_Y/2+(x+y)*ISO_Y-z});
+const unproject=(x,y,z=0)=>{const u=(x-300)/ISO_X-(H-W)/2,v=(y-330+(W+H)*ISO_Y/2+z)/ISO_Y;return {x:(u+v)/2,y:(v-u)/2}};
+function faces(b){const {x,y,n}=b;const p=(a,c,z)=>project(a,c,z);const A=p(x,y,ISO_Z),B=p(x+n,y,ISO_Z),C=p(x+n,y+n,ISO_Z),D=p(x,y+n,ISO_Z);return [[B,C,p(x+n,y+n,0),p(x+n,y,0)],[D,C,p(x+n,y+n,0),p(x,y+n,0)],[A,B,C,D]]}
+const depth=(a,b)=>(a.x+a.y+2*a.n)-(b.x+b.y+2*b.n);
+function inside(p,poly){let sign=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],c=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);if(Math.abs(c)<1e-8)continue;if(sign&&Math.sign(c)!==sign)return false;sign=Math.sign(c)}return true}
+function pick(blocks,p){for(const b of [...blocks].sort(depth).reverse()){const fs=faces(b);if(fs.some(f=>inside(p,f))){const q=unproject(p.x,p.y,ISO_Z);return {x:Math.max(b.x,Math.min(b.x+b.n-1,Math.floor(q.x))),y:Math.max(b.y,Math.min(b.y+b.n-1,Math.floor(q.y)))}}}const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}}
+if(typeof module!=='undefined')module.exports={analyze,cells,W,H,project,unproject,faces,pick};
 if(typeof document!=='undefined'){
 let blocks=[],history=[],tool='s',n=1,selected=null;
 const el=id=>document.getElementById(id),canvas=el('board'),ctx=canvas.getContext('2d');
 const save=()=>{history.push(JSON.stringify(blocks));if(history.length>80)history.shift()};
-function render(){const a=analyze(blocks);ctx.fillStyle='#0c1015';ctx.fillRect(0,0,600,660);ctx.strokeStyle='#28313c';for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*30,0);ctx.lineTo(x*30,660);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*30);ctx.lineTo(600,y*30);ctx.stroke()}
- for(const b of blocks){ctx.fillStyle=colors[b.t];ctx.fillRect(b.x*30+1,b.y*30+1,b.n*30-2,b.n*30-2);ctx.strokeStyle=a.linked.has(b)?'#89939e':'#ff9b55';ctx.lineWidth=a.linked.has(b)?1:3;ctx.strokeRect(b.x*30+2,b.y*30+2,b.n*30-4,b.n*30-4);ctx.fillStyle=b.t==='c'?'#222':'white';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText(b.disabled?'X':b.t==='m'?(a.active.has(b)?'9':'0'):b.t==='c'?b.n+'×'+b.n:b.t==='p'?'▲':'',b.x*30+b.n*15,b.y*30+b.n*15+4)}
+function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function render(){const a=analyze(blocks);ctx.fillStyle='#0c1015';ctx.fillRect(0,0,600,660);ctx.strokeStyle='#28313c';ctx.lineWidth=1;
+for(let x=0;x<=W;x++){const p=project(x,0),q=project(x,H);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+for(let y=0;y<=H;y++){const p=project(0,y),q=project(W,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+for(const b of [...blocks].sort(depth)){const fs=faces(b),stroke=b===selected?'#80e5ff':a.linked.has(b)?'#89939e':'#ff9b55';for(let i=0;i<3;i++){polygon(fs[i],colors[b.t],stroke,i===2&&!a.linked.has(b)?2:1);if(i<2)polygon(fs[i],i===0?'#0005':'#0008',null)}const p=project(b.x+b.n/2,b.y+b.n/2,ISO_Z);ctx.fillStyle=b.t==='c'?'#222':'white';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(b.disabled?'X':b.t==='m'?(a.active.has(b)?'9':'0'):b.t==='c'?b.n+'×'+b.n:b.t==='p'?'▲':'',p.x,p.y+3)}
  el('stats').textContent='Carico: '+a.load+' | Potenza: '+a.power+' | Velocità: '+Math.round(a.speed*100)+'% | Componenti scollegati: '+(blocks.length-a.linked.size);el('undo').disabled=!history.length;
 }
 function act(x,y){const b=blocks.find(b=>x>=b.x&&x<b.x+b.n&&y>=b.y&&y<b.y+b.n);
- if(tool==='hit'||tool==='erase'||tool==='detach'){if(!b)return;save();if(tool==='hit'&&b.t==='p')b.disabled=true;else if(tool==='detach'){selected=b;el('notice').textContent='Componente selezionato: tocca una posizione libera per spostarlo';history.pop();return}else blocks=blocks.filter(q=>q!==b);render();return}
+ if(tool==='hit'||tool==='erase'||tool==='detach'){if(!b)return;save();if(tool==='hit'&&b.t==='p')b.disabled=true;else if(tool==='detach'){selected=b;el('notice').textContent='Componente selezionato: tocca una posizione libera per spostarlo';history.pop();render();return}else blocks=blocks.filter(q=>q!==b);render();return}
  const size=tool==='c'?n:1;if(b||x+size>W||y+size>H||tool==='p'&&blocks.some(q=>q.t==='p'))return;const q={t:tool,x,y,n:size};if(blocks.some(b=>cells(b).some(i=>cells(q).includes(i))))return;save();blocks.push(q);render();
 }
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);if(x<0||y<0||x>=W||y>=H)return;if(selected){const q={...selected,x,y};if(x+q.n>W||y+q.n>H||blocks.some(b=>b!==selected&&cells(b).some(i=>cells(q).includes(i))))return;save();Object.assign(selected,{x,y});selected=null;el('notice').textContent='';render();return}act(x,y)});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*600,y:(e.clientY-r.top)/r.height*660},{x,y}=selected?(()=>{const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}})():pick(blocks,p);if(x<0||y<0||x>=W||y>=H)return;if(selected){const q={...selected,x,y};if(x+q.n>W||y+q.n>H||blocks.some(b=>b!==selected&&cells(b).some(i=>cells(q).includes(i))))return;save();Object.assign(selected,{x,y});selected=null;el('notice').textContent='';render();return}act(x,y)});
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>{tool=b.dataset.tool;selected=null;el('notice').textContent='';document.querySelectorAll('[data-tool]').forEach(q=>q.classList.toggle('active',q===b))};
 el('size').onchange=e=>n=Number(e.target.value);el('undo').onclick=()=>{if(history.length)blocks=JSON.parse(history.pop());selected=null;render()};el('clear').onclick=()=>{save();blocks=[];selected=null;render()};
 el('example').onclick=()=>{save();blocks=[];selected=null;const put=(t,x,y,n=1)=>blocks.push({t,x,y,n});put('p',10,5);for(let y=6;y<=10;y++)put('s',10,y);put('c',7,7,3);put('c',11,7,3);for(let x=9;x<=11;x++){put('s',x,11);for(let y=12;y<=14;y++)put('m',x,y)}render()};render();
