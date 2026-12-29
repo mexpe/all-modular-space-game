@@ -23,9 +23,11 @@ function rotateView(x,y,turn=viewTurn){switch((turn%4+4)%4){case 1:return {x:-y,
 const project=(x,y,z=0)=>{const q=rotateView(x-W/2,y-H/2);return {x:300+(q.x-q.y)*ISO_X,y:330+(q.x+q.y)*ISO_Y-z}};
 const unproject=(x,y,z=0)=>{const u=(x-300)/ISO_X,v=(y-330+z)/ISO_Y,q=rotateView((u+v)/2,(v-u)/2,-viewTurn);return {x:q.x+W/2,y:q.y+H/2}};
 function faces(b){const {x,y,n}=b;const corners=[[x,y],[x+n,y],[x+n,y+n],[x,y+n]];const ordered=Array.from({length:4},(_,i)=>corners[(i-viewTurn+4)%4]);const top=ordered.map(([a,c])=>project(a,c,ISO_Z)),bottom=ordered.map(([a,c])=>project(a,c));return [[top[1],top[2],bottom[2],bottom[1]],[top[3],top[2],bottom[2],bottom[3]],top]}
-const depth=(a,b)=>project(a.x+a.n/2,a.y+a.n/2).y-project(b.x+b.n/2,b.y+b.n/2).y+(a.n-b.n)*ISO_Y;
+function viewBounds(b){const p=rotateView(b.x+b.n/2-W/2,b.y+b.n/2-H/2),k=b.n/2;return {l:p.x-k,r:p.x+k,t:p.y-k,b:p.y+k}}
+function behind(a,b){const p=viewBounds(a),q=viewBounds(b);return p.r<=q.l+1e-8||p.b<=q.t+1e-8}
+function drawOrder(blocks){const pending=[...blocks],out=[];while(pending.length){let i=pending.findIndex(a=>!pending.some(b=>a!==b&&behind(b,a)&&!behind(a,b)));if(i<0)i=0;out.push(pending.splice(i,1)[0])}return out}
 function inside(p,poly){let sign=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],c=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);if(Math.abs(c)<1e-8)continue;if(sign&&Math.sign(c)!==sign)return false;sign=Math.sign(c)}return true}
-function pick(blocks,p){for(const b of [...blocks].sort(depth).reverse()){const fs=faces(b);if(fs.some(f=>inside(p,f))){const q=unproject(p.x,p.y,ISO_Z);return {x:Math.max(b.x,Math.min(b.x+b.n-1,Math.floor(q.x))),y:Math.max(b.y,Math.min(b.y+b.n-1,Math.floor(q.y)))}}}const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}}
+function pick(blocks,p){for(const b of drawOrder(blocks).reverse()){const fs=faces(b);if(fs.some(f=>inside(p,f))){const q=unproject(p.x,p.y,ISO_Z);return {x:Math.max(b.x,Math.min(b.x+b.n-1,Math.floor(q.x))),y:Math.max(b.y,Math.min(b.y+b.n-1,Math.floor(q.y)))}}}const q=unproject(p.x,p.y);return {x:Math.floor(q.x),y:Math.floor(q.y)}}
 if(typeof module!=='undefined')module.exports={analyze,cells,W,H,project,unproject,faces,pick};
 if(typeof document!=='undefined'){
 let blocks=[],history=[],tool='s',n=1,selected=null;
@@ -50,7 +52,7 @@ function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach((p,i
 function render(){const a=analyze(blocks);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0c1015';ctx.fillRect(0,0,600,660);ctx.setTransform(zoom,0,0,zoom,panX,panY);ctx.strokeStyle='#28313c';ctx.lineWidth=1/zoom;
 for(let x=0;x<=W;x++){const p=project(x,0),q=project(x,H);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
 for(let y=0;y<=H;y++){const p=project(0,y),q=project(W,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
-for(const b of [...blocks].sort(depth)){const fs=faces(b),stroke=b===selected?'#80e5ff':a.linked.has(b)?'#89939e':'#ff9b55';for(let i=0;i<3;i++){polygon(fs[i],colors[b.t],stroke,i===2&&!a.linked.has(b)?2:1);if(i<2)polygon(fs[i],i===0?'#0005':'#0008',null)}const p=project(b.x+b.n/2,b.y+b.n/2,ISO_Z);ctx.fillStyle=b.t==='c'?'#222':'white';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(b.disabled?'X':b.t==='m'?(a.active.has(b)?'9':'0'):b.t==='c'?b.n+'×'+b.n:b.t==='p'?'▲':'',p.x,p.y+3)}
+for(const b of drawOrder(blocks)){const fs=faces(b),stroke=b===selected?'#80e5ff':a.linked.has(b)?'#89939e':'#ff9b55';for(let i=0;i<3;i++){polygon(fs[i],colors[b.t],stroke,i===2&&!a.linked.has(b)?2:1);if(i<2)polygon(fs[i],i===0?'#0005':'#0008',null)}const p=project(b.x+b.n/2,b.y+b.n/2,ISO_Z);ctx.fillStyle=b.t==='c'?'#222':'white';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(b.disabled?'X':b.t==='m'?(a.active.has(b)?'9':'0'):b.t==='c'?b.n+'×'+b.n:b.t==='p'?'▲':'',p.x,p.y+3)}
  el('stats').textContent='Carico: '+a.load+' | Potenza: '+a.power+' | Velocità: '+Math.round(a.speed*100)+'% | Componenti scollegati: '+(blocks.length-a.linked.size);el('undo').disabled=!history.length;
 }
 function act(x,y){const b=blocks.find(b=>x>=b.x&&x<b.x+b.n&&y>=b.y&&y<b.y+b.n);
