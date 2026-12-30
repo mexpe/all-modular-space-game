@@ -72,8 +72,27 @@ Legenda: [I] implementata; [A] approvata; [P] proposta da validare; [M] parziale
 - [P] INT-04 Test automatici delle meccaniche, bilanciamento e integrazione su develop tramite PR.
 - [P] INT-05 Pubblicazione contemporanea dei prototipi 2D e 3D.
 
+## 9. Estrazione mineraria (MIN)
+- [P] MIN-01 Generazione asteroidi di forme e dimensioni differenti.
+- [P] MIN-02 Composizione mineraria: tipi e quantità di minerali differenti.
+- [P] MIN-03 Riserve minerarie esauribili.
+- [P] MIN-04 Estrazione sul posto; dipende da MIN-02 e MIN-03.
+- [P] MIN-05 Scavo progressivo con modifica della forma dell'asteroide (proposta da validare); dipende da MIN-01 e MIN-04.
+- [P] MIN-06 Raccolta e immagazzinamento dei minerali estratti; riutilizza REC-04 e dipende da MIN-04.
+- Obiettivo composto: estrarre sul posto oppure trasportare l'asteroide con una nave di dimensioni e potenza adeguate (MIN-01/02/03/04/06 + FIS-01/02/03/04).
+- Aperti: strumenti di estrazione, distribuzione dei minerali, geometria dello scavo, modalità di raccolta.
+
+## 10. Interazioni fisiche (FIS)
+- [P] FIS-01 Massa degli oggetti esterni trasportabili; unità e relazione con le celle da definire.
+- [P] FIS-02 Aggancio fisico di oggetti esterni; meccanismo e vincoli dimensionali da definire.
+- [P] FIS-03 Trasporto di carichi esterni, subordinato a dimensioni e potenza adeguate della nave; dipende da FIS-01/02 e VOL-02. Non modifica ancora la formula approvata per la nave.
+- [P] FIS-04 Sgancio dei carichi esterni; dipende da FIS-02.
+- Riutilizzo potenziale: asteroidi, relitti, container e altri oggetti.
+
 ## Roadmap indicativa (da confermare)
 0.20 RIP-02; 0.21 RIP-03; 0.22 EXP-03; 0.23 RIP-04; 0.24 RIP-05; 0.25 porte e compartimenti; 0.26 portelloni blindati; 0.27 EVA; 0.28 RIP-06. L'ordine è modificabile.
 
 ## Manutenzione
 Aggiornare stato e decisioni dopo ogni versione e collaudo; non cancellare le idee rinviate. Distinguere le proposte dalle regole approvate. Questo registro riguarda soprattutto la meccanica delle strutture modulari e non pretende di coprire tutte le future meccaniche del gioco.
+
+Per le nuove idee: scomporre in meccaniche elementari riutilizzabili e collaudabili, evitare duplicati, registrare dipendenze e conservare l'obiettivo composto. Non trasformare dettagli ipotetici in regole approvate.
