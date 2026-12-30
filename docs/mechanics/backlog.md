@@ -89,6 +89,25 @@ Legenda: [I] implementata; [A] approvata; [P] proposta da validare; [M] parziale
 - [P] FIS-04 Sgancio dei carichi esterni; dipende da FIS-02.
 - Riutilizzo potenziale: asteroidi, relitti, container e altri oggetti.
 
+## 11. Produzione (PROD)
+- [P] PROD-01 Ricette di costruzione dei moduli: materiali e quantità richiesti.
+- [P] PROD-02 Verifica disponibilità materiali; riutilizza REC-04.
+- [P] PROD-03 Consumo dei materiali per produzione; dipende da PROD-01/02.
+- [P] PROD-04 Produzione di un nuovo modulo; dipende da PROD-01/02/03.
+- [P] PROD-05 Deposito e recupero dei moduli prodotti; riutilizza STR-04.
+- Obiettivo composto: costruire moduli usando risorse, anche provenienti dal mining (MIN-06). Dettaglio del crafting già citato in EXP-08.
+- Aperti: macchinari, raffinazione eventuale, tempi, energia, ricette e luogo di produzione.
+
+## 12. Economia e commercio (ECO)
+- [P] ECO-01 Valuta di gioco (proposta per gli acquisti).
+- [P] ECO-02 Saldo del giocatore; dipende da ECO-01.
+- [P] ECO-03 Prezzo dei prodotti.
+- [P] ECO-04 Disponibilità dei prodotti acquistabili.
+- [P] ECO-05 Transazione di acquisto con verifica e aggiornamento coerente di saldo e disponibilità; dipende da ECO-02/03/04.
+- [P] ECO-06 Consegna del modulo acquistato; dipende da ECO-05 e riutilizza STR-04 e potenzialmente PROD-05.
+- Obiettivo composto: acquistare moduli come alternativa alla produzione o al recupero.
+- Aperti: valuta o baratto, venditori, mercato tra giocatori, prezzi, consegna e vendita di risorse/moduli. Nessuna regola economica definitiva approvata.
+
 ## Roadmap indicativa (da confermare)
 0.20 RIP-02; 0.21 RIP-03; 0.22 EXP-03; 0.23 RIP-04; 0.24 RIP-05; 0.25 porte e compartimenti; 0.26 portelloni blindati; 0.27 EVA; 0.28 RIP-06. L'ordine è modificabile.
 
