@@ -108,6 +108,48 @@ Legenda: [I] implementata; [A] approvata; [P] proposta da validare; [M] parziale
 - Obiettivo composto: acquistare moduli come alternativa alla produzione o al recupero.
 - Aperti: valuta o baratto, venditori, mercato tra giocatori, prezzi, consegna e vendita di risorse/moduli. Nessuna regola economica definitiva approvata.
 
+## 13. Spunti creativi (CRE)
+Incubatore di idee, non regole approvate né impegni di sviluppo. Conservare gli obiettivi composti; prima di promuoverli nel backlog operativo, scomporli in meccaniche elementari, riutilizzare gli ID esistenti e registrare le dipendenze.
+
+### Professioni e specializzazioni
+- [P] CRE-01 Minatore: scanner minerari, trivelle, laser estrattivi, giacimenti rari (MIN, FIS).
+- [P] CRE-02 Recuperatore: segnali di soccorso, relitti pericolosi, componenti tecnologici rari (REC, EXP, RIP).
+- [P] CRE-03 Industriale: raffinazione, catene produttive, magazzini, automazione (PROD, MIN).
+- [P] CRE-04 Trasportatore: contratti di consegna, rimorchiatori, assicurazioni, scorte armate (FIS, ECO).
+- [P] CRE-05 Tecnico e soccorritore: officine mobili, richieste di soccorso, rifornimento, rimorchio (RIP, ATT, FIS).
+- [P] CRE-06 Esploratore: radar, sensori, cartografia, vendita di coordinate, scoperta di giacimenti, relitti, stazioni e fenomeni spaziali.
+- [P] CRE-07 Combattente: taglie, torrette, munizioni, difese, contratti di protezione (DAN).
+- [P] CRE-08 Pirata: immobilizzazione, abbordaggio, sottrazione risorse, cattura, sicurezza interna, porte blindate, reputazione criminale (DAN, ATT, REC, EXP).
+- [P] CRE-09 Commerciante: domanda e offerta, mercati locali, rivendita, ordini di acquisto, contratti (ECO).
+- [P] CRE-10 Costruttore di stazioni: strutture permanenti, cantieri, basi minerarie, centri commerciali, generatori, alloggi, depositi, attracchi multipli, proprietà condivise (STR, ATT, PROD).
+
+### Fondamenta trasversali candidate
+- [P] CRE-11 Produzione di energia.
+- [P] CRE-12 Distribuzione energetica e interruzioni locali.
+- [P] CRE-13 Rilevamento a distanza.
+- [P] CRE-14 Azioni temporizzate riutilizzabili (esiste già un esempio nel laser REC-02).
+- [P] CRE-15 Trasferimento automatico delle risorse (estensione REC-04).
+- [P] CRE-16 Proprietà e autorizzazioni (estensione REC-07 e INT-02).
+- [P] CRE-17 Contratti tra giocatori.
+- [P] CRE-18 Controllo remoto di droni, torrette e macchinari.
+- [P] CRE-19 Ambiente pressurizzato, ossigeno e danni interni (EXP-08).
+- [P] CRE-20 Automazione programmabile.
+- [P] CRE-21 Comunicazioni e coordinamento.
+- [P] CRE-22 Ancoraggio di strutture (distinto dall'aggancio di carichi FIS-02).
+
+### Scenari emergenti da conservare
+- [P] CRE-23 Rapina mineraria: perdita di propulsione e sgancio del carico per fuggire (MIN, FIS, VOL, DAN).
+- [P] CRE-24 Soccorso a nave immobilizzata: attracco, accesso fisico, riparazione dei motori superstiti (ATT, EXP, RIP).
+- [P] CRE-25 Fabbrica mobile: estrazione, raffinazione e produzione a bordo (MIN, PROD, CRE-11/12/15).
+- [P] CRE-26 Battaglia interna: pilota, tecnico e difensore collaborano durante un abbordaggio (INT-03, ATT, RIP, EXP-05).
+- [P] CRE-27 Cantiere di recupero: accumulo relitti, smontaggio, riparazione e rivendita di moduli usati (REC, RIP, ECO).
+- [P] CRE-28 Comunità nomade: più navi collegate temporaneamente in una struttura abitabile, separabili per il viaggio (ATT, EXP, INT).
+
+### Visione di progressione (non obbligatoria)
+- [P] CRE-29 Cabina iniziale -> recupero primi moduli -> prima nave operativa -> specializzazione -> equipaggio -> infrastrutture permanenti e flotta. Nessuna classe obbligatoria.
+- [P] CRE-30 Ciclo economico: estrazione -> materie prime -> produzione -> commercio e trasporto -> costruzione -> combattimento e danni -> recupero e riparazione -> reimmissione delle risorse e dei moduli nel ciclo.
+- Visione generale: nave come veicolo, strumento di lavoro, abitazione, fabbrica e base operativa.
+
 ## Roadmap indicativa (da confermare)
 0.20 RIP-02; 0.21 RIP-03; 0.22 EXP-03; 0.23 RIP-04; 0.24 RIP-05; 0.25 porte e compartimenti; 0.26 portelloni blindati; 0.27 EVA; 0.28 RIP-06. L'ordine è modificabile.
 
