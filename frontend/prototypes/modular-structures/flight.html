@@ -85,7 +85,7 @@ function propulsion(parts){
  for(const q of motors){let b=q.b+1;while(grid.get(q.a+','+b)?.t==='m')b++;
  const blocked=[...grid.values()].some(p=>p.a===q.a&&p.b>=b);
  if(!blocked){active.add(q);if(!grid.has(q.a+','+(q.b+1)))outlets.add(q)}}
- const power=active.size*9,autonomous=parts.length===0||parts.length===1&&size(parts[0])===1&&['a','c','s'].includes(parts[0].t);
+ const power=active.size*9,autonomous=parts.length===0||parts.length===1&&size(parts[0])===1&&['a','c','s','f'].includes(parts[0].t);
  return {load,power,max:autonomous?1:power>=load?power/load:0,active,outlets,total:motors.length,autonomous}
 }
 // Oriented square collision, with a small visual clearance matching module borders.
