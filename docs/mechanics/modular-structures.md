@@ -1,0 +1,11 @@
+# Strutture modulari
+## APPROVATA
+Griglia 2D; scheletro grigio e calpestabile, corazza nera fisica, cabina verde, motori blu 1x1, cargo gialli multicella indivisibili. Collegamenti ortogonali: scheletro con tutti; corazza con corazza/scheletro/cabina; cargo con cargo/scheletro; motore con motore/scheletro. Cabina autonoma con inventario e un cargo o motore 1x1 posteriore oppure una singola corazza 1x1 adiacente (velocità base con cargo o corazza); con scheletro necessita di motori esterni. Cabina indistruttibile, colpita si disabilita e si espelle; riparazione rinviata.
+Motori orientati in avanti, 9 unità ciascuno, potenza costante fino a distruzione. Gruppo con almeno un contatto allo scheletro, salvo motore singolo della cabina. Potenza per colonne contigue, scarico rettilineo libero fino all'esterno; nessun trasferimento laterale. Carico = celle occupate, inventario irrilevante. Velocità relativa P/C se P>=C, altrimenti zero; cabina autonoma eccezione. Rotazione gestita dalla cabina.
+Cargo unico inventario, recupero di componenti superstiti; smantellamento consentito al proprietario o su relitti senza cabina; laser base per componenti 1x1, dettagli rinviati.
+## DA VALIDARE: prototipo 0.2
+Editor locale 20x22, cargo quadrati 1-4, clic per posa e distruzione integrale del componente, annullamento, esempio. Analisi della connettività dalla cabina e degli scarichi, potenza e velocità. Bordo arancione indica elementi scollegati; spostamento manuale di componenti per test. Cabina colpita disabilitata in posizione, espulsione fisica non implementata. Nessun movimento reale, inventario, permessi, laser, integrità numerica, multiplayer o persistenza. Spostamento manuale non rappresenta una regola definitiva. Componenti scollegati restano sulla griglia e possono ostruire scarichi finché spostati. Modello locale non condiviso. Editor v0.1 conservato.
+## Accettazione manuale
+Caricare esempio, distruggere un motore, osservare potenza; ostruire scarico, verificare perdita della colonna; distruggere cargo multicella, verificare rimozione integrale; tagliare collegamenti e osservare elementi arancioni. Verificare cabina autonoma e annullamento.
+## Aperto
+Espulsione, fisica di separazione, inventari, laser, permessi, punti vita, riparazioni, contratti server e integrazione con hub. Spinte laterali rinviate.
